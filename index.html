@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Padārtha Index — Ontology Explorer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LANDING ============ -->
+<section id="page-landing" class="page page-landing active">
+  <nav class="nav">
+    <div class="brand">
+      <span class="brand-mark">॰</span>
+      <span class="brand-name">Padārtha <span class="brand-sub">Index</span></span>
+    </div>
+    <button class="btn btn-primary" data-goto="dashboard">Enter the Index <span class="arrow">→</span></button>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">NYĀYA–VAIŚEṢIKA CLASSIFICATION SYSTEM · SEVEN CATEGORIES, ONE TABLE</p>
+    <h1 class="hero-title">Every existent thing,<br>sorted into <em>seven</em> categories.</h1>
+    <p class="hero-copy">The Vaiśeṣika school built one of the world's earliest formal ontologies: a periodic table for reality itself, where substance, quality, motion, class, particularity, inherence and absence account for everything that can be known. This index lets you classify, trace, and measure that system directly.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary btn-lg" data-goto="dashboard">Open the dashboard</button>
+      <button class="btn btn-ghost btn-lg" data-goto="analyzer">Classify a sentence</button>
+    </div>
+  </header>
+
+  <section class="periodic-grid" id="periodic-grid" aria-label="Seven root categories"></section>
+
+  <section class="stats-strip">
+    <div class="stat-tile">
+      <span class="stat-value" id="stat-concepts">0</span>
+      <span class="stat-label">Padārthas indexed</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-value" id="stat-relationships">0</span>
+      <span class="stat-label">Relationships mapped</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-value">07</span>
+      <span class="stat-label">Root categories</span>
+    </div>
+    <div class="stat-tile">
+      <span class="stat-value">1</span>
+      <span class="stat-label">Living index, no server</span>
+    </div>
+  </section>
+
+  <section class="feature-strip">
+    <div class="feature-tile">
+      <span class="feature-index">01</span>
+      <h3>Ontology explorer</h3>
+      <p>A force-directed specimen map — drag any node and watch the whole classification resettle around it.</p>
+      <button class="tile-link" data-goto="explorer">Open explorer →</button>
+    </div>
+    <div class="feature-tile">
+      <span class="feature-index">02</span>
+      <h3>Sentence classifier</h3>
+      <p>Paste any sentence and get a percentage breakdown of which Padārtha categories it belongs to.</p>
+      <button class="tile-link" data-goto="analyzer">Open classifier →</button>
+    </div>
+    <div class="feature-tile">
+      <span class="feature-index">03</span>
+      <h3>Index analytics</h3>
+      <p>Distribution charts, connection counts, and average importance across the whole category system.</p>
+      <button class="tile-link" data-goto="analytics">Open analytics →</button>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <span>Padārtha Ontology Explorer — a Nyāya-Vaiśeṣika classification tool</span>
+    <span>Runs entirely offline · HTML · CSS · JS</span>
+  </footer>
+</section>
+
+<!-- ============ APP SHELL (dashboard / explorer / analyzer / analytics) ============ -->
+<div id="app-shell" class="app-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand" data-goto="landing">
+      <span class="brand-mark">॰</span>
+      <span class="brand-name">Padārtha</span>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" data-page="dashboard" data-goto="dashboard">
+        <span class="nav-ico">⌂</span> Dashboard
+      </button>
+      <button class="nav-item" data-page="explorer" data-goto="explorer">
+        <span class="nav-ico">◈</span> Explorer
+      </button>
+      <button class="nav-item" data-page="analyzer" data-goto="analyzer">
+        <span class="nav-ico">✎</span> Classifier
+      </button>
+      <button class="nav-item" data-page="analytics" data-goto="analytics">
+        <span class="nav-ico">▤</span> Analytics
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <button id="theme-toggle" class="theme-toggle" title="Toggle theme">◐ Theme</button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <div class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <div class="topbar-search">
+        <input type="text" id="global-search" placeholder="Jump to a Padārtha…">
+      </div>
+    </div>
+
+    <!-- ---------- DASHBOARD ---------- -->
+    <main class="page-panel" id="page-dashboard" data-page-panel="dashboard">
+      <div class="grid-stats">
+        <div class="stat-card"><span class="sc-label">Total Padārthas</span><span class="sc-value" id="d-total-concepts">0</span></div>
+        <div class="stat-card"><span class="sc-label">Total relationships</span><span class="sc-value" id="d-total-rel">0</span></div>
+        <div class="stat-card"><span class="sc-label">Index density</span><span class="sc-value" id="d-density">0%</span></div>
+        <div class="stat-card"><span class="sc-label">Root categories</span><span class="sc-value">07</span></div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Live index preview</h2>
+            <button class="tile-link" data-goto="explorer">Open full explorer →</button>
+          </div>
+          <div class="graph-wrap" id="dash-graph-wrap"></div>
+        </div>
+        <div class="panel-stack">
+          <div class="panel">
+            <h2>Most connected Padārthas</h2>
+            <ul class="rank-list" id="top-connected-list"></ul>
+          </div>
+          <div class="panel">
+            <h2>Recently classified terms</h2>
+            <ul class="rank-list" id="recent-search-list">
+              <li class="muted-line">Nothing classified yet — try the classifier.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Quick actions</h2>
+        <div class="quick-actions">
+          <button class="qa-btn" data-goto="explorer"><span>◈</span>Explore the graph</button>
+          <button class="qa-btn" data-goto="analyzer"><span>✎</span>Classify a sentence</button>
+          <button class="qa-btn" data-goto="analytics"><span>▤</span>View analytics</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ---------- EXPLORER ---------- -->
+    <main class="page-panel" id="page-explorer" data-page-panel="explorer">
+      <div class="grid-explorer">
+        <div class="panel panel-graph">
+          <div class="panel-head panel-head-wrap">
+            <h2>Category filter</h2>
+            <div class="chip-row" id="category-chips"></div>
+          </div>
+          <div class="graph-wrap" id="explorer-graph-wrap"></div>
+          <p class="hint-text">Drag a node to reposition it · drag the background to pan · scroll to zoom · click a node to inspect it.</p>
+        </div>
+        <div class="panel detail-panel" id="detail-panel">
+          <div class="detail-empty">
+            <p>Select a Padārtha from the index to see its full specimen record.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ---------- ANALYZER / CLASSIFIER ---------- -->
+    <main class="page-panel" id="page-analyzer" data-page-panel="analyzer">
+      <div class="panel">
+        <h2>Classify a sentence</h2>
+        <p class="panel-sub">Enter a word, sentence, or short paragraph. The classifier matches it against every Padārtha's name, Sanskrit term and description, then rolls those matches up into a percentage reading across the seven root categories — a kind of ontological sentiment score.</p>
+        <div class="classify-row">
+          <textarea id="classify-input" rows="3" placeholder="e.g. 'the fragrance of the soil after rain lingers in the air'"></textarea>
+          <button class="btn btn-primary" id="classify-btn">Classify</button>
+        </div>
+        <p class="hint-text">Deterministic keyword matching against the ontology corpus — fully offline, no external calls.</p>
+      </div>
+
+      <div class="grid-2col">
+        <div class="panel">
+          <h2>Category breakdown</h2>
+          <div id="breakdown-chart" class="breakdown-chart">
+            <p class="muted-line">Run a classification to see the category split.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Matched Padārthas</h2>
+          <div id="matched-list" class="matched-list">
+            <p class="muted-line">Matched concepts and confidence scores will appear here.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Matched relationship sub-graph</h2>
+        <div class="graph-wrap graph-wrap-sm" id="analyzer-graph-wrap">
+          <p class="muted-line">The sub-graph of matched Padārthas renders here after classification.</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- ---------- ANALYTICS ---------- -->
+    <main class="page-panel" id="page-analytics" data-page-panel="analytics">
+      <div class="grid-2col">
+        <div class="panel">
+          <h2>Distribution by category</h2>
+          <div id="chart-distribution" class="chart-box"></div>
+        </div>
+        <div class="panel">
+          <h2>Average importance by category</h2>
+          <div id="chart-importance" class="chart-box"></div>
+        </div>
+      </div>
+      <div class="grid-2col">
+        <div class="panel">
+          <h2>Relationships by type</h2>
+          <div id="chart-reltype" class="chart-box"></div>
+        </div>
+        <div class="panel">
+          <h2>Most connected Padārthas</h2>
+          <div id="chart-topconnected" class="chart-box"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
